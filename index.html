@@ -1685,6 +1685,16 @@
   .nav-item:hover .nav-indicator{ background:var(--surface-dim); }
   .nav-item.active:hover .nav-indicator{ background:var(--site-primary-solid); }
 
+  /* farebná (rastrová) ikona – bez prefarbenia stroke, zachová pôvodné farby */
+  .nav-item .icon-img{
+    width:calc(28px * var(--rail-scale, 1));
+    height:calc(28px * var(--rail-scale, 1));
+    object-fit:contain;
+    display:block;
+    flex-shrink:0;
+    pointer-events:none;
+  }
+
   /* ============ MAIN AREA ============ */
   .main{
     flex:1;
@@ -2469,6 +2479,25 @@
 
   .dash-col > .quicklinks{ flex:1; display:flex; flex-direction:column; }
   .dash-col > .quicklinks .quicklinks-grid{ flex:1; }
+
+  /* ---- výšku riadka určuje STREDNÝ stĺpec; ľavý a pravý sa mu prispôsobia ----
+     contain:size zruší vplyv obsahu bočných stĺpcov na výšku riadka (stretnú sa
+     na výšku stredného). Len na širokom rozložení – v jednom stĺpci (<=1100px)
+     by sa inak zbalili na nulu. */
+  @media (min-width:1101px){
+    .dash-columns > .dash-col:first-child,
+    .dash-columns > .dash-col:last-child{ contain:size; min-height:0; overflow:hidden; }
+
+    /* ľavý: správy vyplnia zvyšok medzi hodinami a odpadom */
+    .featured-news-frame{ min-height:0; }
+    .featured-news-frame iframe{ min-height:0; }
+
+    /* pravý: riadky odkazov sa rovnomerne zmenšia/natiahnu na výšku stĺpca */
+    .dash-col > .quicklinks{ min-height:0; }
+    .quicklinks-grid.pill-style{ min-height:0; gap:8px; }
+    .quicklinks-grid.pill-style .ql-row{ flex:1 1 0; min-height:0; gap:8px; }
+    .quicklinks-grid.pill-style .ql-tile.pill{ min-height:0; padding-top:4px; padding-bottom:4px; overflow:hidden; }
+  }
 
   /* pill-style quicklinks (2 columns, left aligned) to match screenshot */
   .quicklinks-grid.pill-style{
@@ -3505,6 +3534,13 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
       <span class="nav-label">Domov</span>
     </button>
 
+    <button class="nav-item" id="nav-vianoce-kalendar" onclick="window.open('https://sites.google.com/view/vianocekalendar2026','_blank','noopener')">
+      <span class="nav-indicator">
+        <img class="icon-img" src="vianoce-ikona.png" alt="">
+      </span>
+      <span class="nav-label">Adventný<br>kalendár</span>
+    </button>
+
     <button class="nav-item" id="nav-nastroje" onclick="openToolsPopup()">
       <span class="nav-indicator">
         <svg class="icon" viewBox="0 0 24 24">
@@ -3927,6 +3963,7 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
                 <div class="ql-row"><a class="ql-tile pill" href="https://www.google.sk" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fwww.google.sk&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">Google</span></a><a class="ql-tile pill" href="https://mapy.com/sk/turisticka?x=19.4402339&y=48.8084443&z=8" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fmapy.com%2Fsk%2Fturisticka%3Fx%3D19.4402339%26y%3D48.8084443%26z%3D8&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">Mapy.cz</span></a></div>
                 <div class="ql-row"><a class="ql-tile pill" href="https://zoznam.sk" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fzoznam.sk&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">Zoznam.sk</span></a><a class="ql-tile pill" href="https://www.youtube.com/" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fwww.youtube.com%2F&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">YouTube</span></a></div>
                 <div class="ql-row"><a class="ql-tile pill" href="https://www.seznam.cz/" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fwww.seznam.cz%2F&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">Seznam.cz</span></a><a class="ql-tile pill" href="https://imhd.sk" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fimhd.sk&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">Imhd.sk</span></a></div>
+                <div class="ql-row"><a class="ql-tile pill" href="https://github.com/" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fgithub.com%2F&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">GitHub</span></a><a class="ql-tile pill" href="https://www.xda-developers.com/" target="_blank" rel="noopener"><span class="ql-emoji"><img src="https://t1.gstatic.com/faviconV2?url=https%3A%2F%2Fwww.xda-developers.com%2F&client=SOCIAL&type=FAVICON&size=32&fallback_opts=TYPE,SIZE,URL" alt="" loading="lazy"></span><span class="ql-label">XDA</span></a></div>
               </div>
             </section>
           </div>
