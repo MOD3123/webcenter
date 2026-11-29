@@ -3793,6 +3793,15 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
       <span class="nav-label">Recepty</span>
     </button>
   
+    <button class="nav-item" id="nav-dvtl" onclick="showView('dvtl')">
+      <span class="nav-indicator">
+        <svg class="icon" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M9.5 12.5L7.5 14.5l2 2"/><path d="M14.5 12.5l2 2-2 2"/><path d="M12.6 12l-1.2 5"/>
+        </svg>
+      </span>
+      <span class="nav-label">Vývojárske<br>nástroje</span>
+    </button>
+
     <button class="nav-item" id="nav-nastavenia" onclick="showView('nastavenia')">
       <span class="nav-indicator">
         <svg class="icon" viewBox="0 0 24 24">
@@ -4064,14 +4073,14 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
         </div>
 
         <div class="settings-group">
-          <span class="settings-label">Sezónne motívy</span>
+          <span class="settings-label">Dynamické tapety</span>
           <div class="toggle-row">
             <div class="toggle-row-text">
-              <span class="toggle-row-title">Automatický vianočný motív</span>
-              <span class="toggle-row-sub">Od 1.12. do 15.1. sa automaticky prepne na vianočné farby a tapetu</span>
+              <span class="toggle-row-title">Automatické tapety podľa ročného obdobia</span>
+              <span class="toggle-row-sub">1.12.–6.1. vianočná · 7.1.–28.2. zimná · 1.3.–15.4. jar · 16.4.–31.5. fialové kvety · 1.6.–31.8. slnečnice · 1.9.–30.11. zlatý les</span>
             </div>
             <label class="switch">
-              <input type="checkbox" id="xmas-auto-toggle" onchange="onXmasAutoToggle(this.checked)">
+              <input type="checkbox" id="dynamic-wallpaper-toggle" onchange="onDynamicWallpaperToggle(this.checked)">
               <span class="switch-track"></span>
             </label>
           </div>
@@ -4307,6 +4316,11 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
     <div class="view frame-view" id="view-ext-poznamky">
       <div class="frame-card">
         <iframe data-src="poznamky.html" title="Poznámky" loading="lazy"></iframe>
+      </div>
+    </div>
+    <div class="view frame-view" id="view-dvtl">
+      <div class="frame-card">
+        <iframe data-src="https://mod3123.github.io/webcenter/dvtl" title="Vývojárske nástroje" loading="lazy"></iframe>
       </div>
     </div>
   </main>
@@ -5090,46 +5104,61 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
     if(animationsToggleInput) animationsToggleInput.checked = disabled;
   })();
 
-  /* ============ SEZÓNNY VIANOČNÝ MOTÍV (1.12. – 15.1.) ============ */
-  const XMAS_AUTO_KEY = 'xmas-auto-theme-v1';
-  const XMAS_PRESET = { primary:'#791B1E', accent:'#D4AF37' };
-  const XMAS_WALLPAPER = 'vianoce.jpg';
-  const xmasAutoToggleInput = document.getElementById('xmas-auto-toggle');
+  /* ============ DYNAMICKÉ TAPETY PODĽA ROČNÉHO OBDOBIA ============
+     1.12.–6.1.  vianočná      7.1.–koniec feb.  zimná
+     1.3.–15.4.  jar           16.4.–31.5.       fialové kvety
+     1.6.–31.8.  slnečnice     1.9.–30.11.       zlatý les             */
+  const DYN_WP_KEY = 'dynamic-wallpaper-v1';
+  const OLD_XMAS_AUTO_KEY = 'xmas-auto-theme-v1'; // starý kľúč – zachová predošlé nastavenie
+  const dynWpToggleInput = document.getElementById('dynamic-wallpaper-toggle');
+  let dynWpAppliedId = null;
 
-  function isXmasSeason(d){
+  function getSeasonPresetId(d){
     d = d || new Date();
     const m = d.getMonth() + 1; // 1-12
     const day = d.getDate();
-    if(m === 12 && day >= 1) return true;
-    if(m === 1 && day <= 15) return true;
-    return false;
+    if(m === 12 || (m === 1 && day <= 6)) return 'vianocny';
+    if(m === 1 || m === 2) return 'zima';
+    if(m === 3 || (m === 4 && day <= 15)) return 'jar';
+    if(m === 4 || m === 5) return 'fialove';
+    if(m >= 6 && m <= 8) return 'slnecnice';
+    return 'zlatylas'; // 1.9. – 30.11.
   }
 
-  function isXmasAutoEnabled(){
-    try{ return localStorage.getItem(XMAS_AUTO_KEY) !== '0'; }catch(e){ return true; }
+  function isDynamicWallpaperEnabled(){
+    try{
+      let v = localStorage.getItem(DYN_WP_KEY);
+      if(v === null) v = localStorage.getItem(OLD_XMAS_AUTO_KEY);
+      return v !== '0';
+    }catch(e){ return true; }
   }
 
-  function applyXmasThemeIfNeeded(){
-    if(xmasAutoToggleInput) xmasAutoToggleInput.checked = isXmasAutoEnabled();
-    if(!isXmasSeason() || !isXmasAutoEnabled()) return;
-    // Vizuálne prekrytie bez uloženia do localStorage – po sezóne sa
-    // pri ďalšom načítaní automaticky vráti bežne uložená téma a tapeta.
-    applyTheme(XMAS_PRESET.primary, XMAS_PRESET.accent, false);
-    setWallpaper(XMAS_WALLPAPER, wallpaperOpacityInput ? parseFloat(wallpaperOpacityInput.value) : .9, false);
+  function applyDynamicWallpaperIfNeeded(){
+    if(dynWpToggleInput) dynWpToggleInput.checked = isDynamicWallpaperEnabled();
+    if(!isDynamicWallpaperEnabled()) return;
+    const id = getSeasonPresetId();
+    const p = presets.find(x => x.id === id);
+    if(!p) return;
+    // Vizuálne prekrytie bez uloženia do localStorage – po vypnutí alebo zmene
+    // obdobia sa pri ďalšom načítaní vráti uložená / sezónna téma a tapeta.
+    applyTheme(p.primary, p.accent, false, true);
+    setWallpaper(p.wallpaper, wallpaperOpacityInput ? parseFloat(wallpaperOpacityInput.value) : .9, false);
+    dynWpAppliedId = id;
   }
 
-  function onXmasAutoToggle(enabled){
-    try{ localStorage.setItem(XMAS_AUTO_KEY, enabled ? '1' : '0'); }catch(e){}
+  function onDynamicWallpaperToggle(enabled){
+    try{ localStorage.setItem(DYN_WP_KEY, enabled ? '1' : '0'); }catch(e){}
     if(enabled){
-      applyXmasThemeIfNeeded();
-    } else if(isXmasSeason()){
-      // Návrat k bežne uloženej téme/tapete namiesto vianočnej.
+      applyDynamicWallpaperIfNeeded();
+    } else {
+      dynWpAppliedId = null;
+      // Návrat k bežne uloženej téme/tapete.
       let savedTheme = null;
       try{ savedTheme = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){}
       if(savedTheme && savedTheme.primary && savedTheme.accent){
-        applyTheme(savedTheme.primary, savedTheme.accent, false);
+        applyTheme(savedTheme.primary, savedTheme.accent, false, true);
       } else {
-        applyTheme(presets[0].primary, presets[0].accent, false);
+        applyTheme(presets[0].primary, presets[0].accent, false, true);
       }
       let savedWallpaper = null;
       try{ savedWallpaper = JSON.parse(localStorage.getItem(WALLPAPER_KEY)); }catch(e){}
@@ -5143,7 +5172,13 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
     }
   }
 
-  applyXmasThemeIfNeeded();
+  applyDynamicWallpaperIfNeeded();
+
+  // Ak karta ostane otvorená cez zmenu obdobia (napr. polnoc 1.12.), prepne sa po návrate na ňu.
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden || !isDynamicWallpaperEnabled()) return;
+    if(getSeasonPresetId() !== dynWpAppliedId) applyDynamicWallpaperIfNeeded();
+  });
 </script>
 
 <script>
