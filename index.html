@@ -1974,6 +1974,11 @@
   .frame-card iframe{
     width:100%;height:100%;border:0;display:block;
   }
+  /* Stránka v iframe (napr. Vývojárske nástroje) môže po načítaní zavolať
+     focus()/scrollIntoView(), čo posunie aj rodičovské kontajnery s
+     overflow:hidden a celý panel sa "dvihne" nahor. overflow:clip sa
+     programovo posunúť nedá. */
+  .main, .frame-view, .frame-card{ overflow:hidden; overflow:clip; }
 
   @media (max-width:640px){
     .rail{ width:76px; min-width:76px; }
@@ -4428,6 +4433,16 @@ button:not(.nav-item) { position: relative; overflow: hidden; }
       `popup=yes,width=${w},height=${h},left=${left},top=${top},noopener`
     );
   }
+
+  // Poistka pre prehliadače bez podpory overflow:clip: ak by sa kontajner
+  // panela napriek tomu posunul (focus/scrollIntoView z iframe), vráti sa späť.
+  (function lockFrameScroll(){
+    const reset = e => { const t = e.target; if(t && (t.scrollTop || t.scrollLeft)){ t.scrollTop = 0; t.scrollLeft = 0; } };
+    document.addEventListener('scroll', e => {
+      const t = e.target;
+      if(t && t.nodeType === 1 && t.matches && t.matches('.main, .frame-view, .frame-card, .view')) reset(e);
+    }, true);
+  })();
 
   function showView(name){
     const targetView = document.getElementById('view-'+name);
