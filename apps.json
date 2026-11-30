@@ -38,8 +38,8 @@
       "description": "Skenovanie dokumentov, QR a čiarových kódov, OCR",
       "icon_url": "https://raw.githubusercontent.com/MOD3123/Ikony_TV/refs/heads/master/APP/skener.png",
       "apk_url": "https://github.com/MOD3123/webcenter/releases/download/APKs/Skener.apk",
-      "version_name": "1.0",
-      "version_code": 1,
+      "version_name": "1.2",
+      "version_code": 3,
       "package": "sk.skener.documents"
     },
     {
