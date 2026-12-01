@@ -18,8 +18,8 @@
       "description": "Najnovšie správy priamo v mobile",
       "icon_url": "https://raw.githubusercontent.com/MOD3123/Ikony_TV/refs/heads/master/APP/spravysknext.png",
       "apk_url": "https://github.com/MOD3123/webcenter/releases/download/APKs/SpravySKcompose.apk",
-      "version_name": "2.0",
-      "version_code": 2,
+      "version_name": "3.0",
+      "version_code": 3,
       "package": "sk.spravy.compose"
     },
     {
